@@ -1,7 +1,7 @@
 ---
 name: proto-research-report
-description: Generate a research report from local test sessions and annotations. Synthesizes structured responses, pin comments, task progress, and open text into verdict, findings, screen analysis, and prioritized recommendations. Writes the report locally.
-argument-hint: [experiment-slug]
+description: "Generate a research report from local test sessions and annotations. Synthesizes structured responses, pin comments, task progress, and open text into verdict, findings, screen analysis, and prioritized recommendations. Writes the report locally."
+argument-hint: "[experiment-slug]"
 ---
 
 # Prototype Research Report

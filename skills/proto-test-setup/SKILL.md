@@ -1,7 +1,7 @@
 ---
 name: proto-test-setup
-description: Create and manage local usability tests from a conversational brief. Extracts hypothesis, risk type, and success criteria, generates tasks and questions, writes test.json, and produces a self-contained participant runner. Use to set up, update, or review a prototype test.
-argument-hint: [experiment-slug] [--update]
+description: "Create and manage local usability tests from a conversational brief. Extracts hypothesis, risk type, and success criteria, generates tasks and questions, writes test.json, and produces a self-contained participant runner. Use to set up, update, or review a prototype test."
+argument-hint: "[experiment-slug] [--update]"
 ---
 
 # Prototype Test Setup

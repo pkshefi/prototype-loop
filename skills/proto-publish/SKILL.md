@@ -1,7 +1,7 @@
 ---
 name: proto-publish
-description: Publish a local prototype version. Validates the prototype contract, copies the build into prototype-data, increments the version, and reports the viewer path. Use when a prototype needs a version snapshot, before feedback or testing.
-argument-hint: [experiment-slug] [path/to/prototype]
+description: "Publish a local prototype version. Validates the prototype contract, copies the build into prototype-data, increments the version, and reports the viewer path. Use when a prototype needs a version snapshot, before feedback or testing."
+argument-hint: "[experiment-slug] [path/to/prototype]"
 ---
 
 # Prototype Publish

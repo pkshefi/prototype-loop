@@ -1,7 +1,7 @@
 ---
 name: proto-synthesize
-description: Close the local feedback loop. Read annotations or a research report, write lessons.md, rebuild the prototype with targeted changes, and publish the next version. Use after feedback or a report when the prototype should be updated.
-argument-hint: [experiment-slug] [path/to/prototype]
+description: "Close the local feedback loop. Read annotations or a research report, write lessons.md, rebuild the prototype with targeted changes, and publish the next version. Use after feedback or a report when the prototype should be updated."
+argument-hint: "[experiment-slug] [path/to/prototype]"
 ---
 
 # Prototype Synthesize

@@ -1,7 +1,7 @@
 ---
 name: proto-feedback
-description: Fetch local annotation feedback for a prototype experiment and format it as readable markdown with spatial context, element selectors, theme analysis, and proposed changes. Use to review comments before synthesizing a new version.
-argument-hint: [experiment-slug] [--version=N] [--save] [--all]
+description: "Fetch local annotation feedback for a prototype experiment and format it as readable markdown with spatial context, element selectors, theme analysis, and proposed changes. Use to review comments before synthesizing a new version."
+argument-hint: "[experiment-slug] [--version=N] [--save] [--all]"
 ---
 
 # Prototype Feedback
