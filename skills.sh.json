@@ -1,0 +1,10 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "Research Loop",
+      "description": "Close the prototype feedback loop without a hosted service.",
+      "skills": ["proto-publish", "proto-feedback", "proto-test-setup", "proto-synthesize", "proto-research-report"]
+    }
+  ]
+}

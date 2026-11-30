@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prototype Test</title>
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; background: #f6f8fb; color: #17202a; margin: 0; padding: 24px; }
+    main { max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid #dfe5ec; border-radius: 12px; padding: 28px; }
+    h1 { font-size: 22px; margin: 0 0 8px; }
+    p { line-height: 1.6; color: #5b6472; }
+    .question { margin: 24px 0; }
+    .question label { display: block; font-weight: 600; margin-bottom: 10px; }
+    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #dfe5ec; border-radius: 8px; font: inherit; box-sizing: border-box; }
+    .options button { display: block; width: 100%; text-align: left; padding: 12px; margin-bottom: 8px; border: 1px solid #dfe5ec; border-radius: 8px; background: #fff; cursor: pointer; }
+    .options button.selected { border-color: #4f6ef7; background: #eef2ff; }
+    .follow { margin-top: 12px; padding: 12px; background: #f6f8fb; border-radius: 8px; }
+    .actions { display: flex; gap: 12px; margin-top: 28px; }
+    .primary { background: #17202a; color: #fff; border: none; border-radius: 8px; padding: 12px 20px; cursor: pointer; }
+    .frame { width: 100%; height: 560px; border: 1px solid #dfe5ec; border-radius: 12px; background: #fff; }
+    .done { text-align: center; padding: 40px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1 id="title">Usability test</h1>
+  <p id="intro"></p>
+  <div id="stage"></div>
+  <div class="actions">
+    <button class="primary" id="next">Continue</button>
+  </div>
+</main>
+<script>
+  const CONFIG = __TEST_CONFIG__;
+  const PROTOTYPE_URL = '__PROTOTYPE_URL__';
+  const stage = document.getElementById('stage');
+  const next = document.getElementById('next');
+  const responses = [];
+  let taskIndex = 0;
+  let questionIndex = 0;
+
+  document.getElementById('title').textContent = CONFIG.title || 'Usability test';
+  document.getElementById('intro').textContent = CONFIG.hypothesis || '';
+
+  function renderQuestion(q) {
+    stage.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'question';
+    const label = document.createElement('label');
+    label.textContent = q.text || '';
+    wrap.appendChild(label);
+
+    if (q.type === 'open_text') {
+      const ta = document.createElement('textarea');
+      ta.rows = 4;
+      ta.id = 'answer';
+      wrap.appendChild(ta);
+    } else if (q.type === 'single_select' || q.type === 'demographic' || q.type === 'multi_select') {
+      const box = document.createElement('div');
+      box.className = 'options';
+      (q.options || []).forEach(function (opt) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = opt;
+        b.onclick = function () {
+          if (q.type === 'multi_select') b.classList.toggle('selected');
+          else { box.querySelectorAll('button').forEach(function (x) { x.classList.remove('selected'); }); b.classList.add('selected'); }
+        };
+        box.appendChild(b);
+      });
+      wrap.appendChild(box);
+    } else {
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.id = 'answer';
+      inp.min = q.scale_min || 1;
+      inp.max = q.scale_max || 7;
+      wrap.appendChild(inp);
+    }
+    stage.appendChild(wrap);
+  }
+
+  function renderPrototype(task) {
+    stage.innerHTML = '';
+    const h = document.createElement('h2');
+    h.textContent = task.title || 'Task';
+    const p = document.createElement('p');
+    p.textContent = task.instructions || '';
+    const frame = document.createElement('iframe');
+    frame.className = 'frame';
+    frame.src = PROTOTYPE_URL;
+    stage.appendChild(h);
+    stage.appendChild(p);
+    stage.appendChild(frame);
+  }
+
+  function readAnswer(q) {
+    if (q.type === 'open_text') return document.getElementById('answer').value;
+    if (q.type === 'single_select' || q.type === 'demographic' || q.type === 'multi_select') {
+      const sel = Array.from(stage.querySelectorAll('.options button.selected')).map(function (b) { return b.textContent; });
+      return q.type === 'multi_select' ? sel : sel[0] || null;
+    }
+    return Number(document.getElementById('answer').value);
+  }
+
+  function currentQuestions() {
+    const task = CONFIG.tasks[taskIndex];
+    const ids = (task.mid_task_question_ids || []).concat(task.post_task_question_ids || []);
+    return ids.map(function (id) { return CONFIG.questions.find(function (q) { return q.id === id; }); }).filter(Boolean);
+  }
+
+  function finish() {
+    stage.innerHTML = '<div class="done"><h2>Test complete</h2><p>Download your response file and share it with the researcher.</p></div>';
+    next.textContent = 'Download responses';
+    next.onclick = function () {
+      const payload = { started_at: new Date().toISOString(), responses: responses };
+      try { localStorage.setItem('prototype-test-responses', JSON.stringify(payload)); } catch (e) {}
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'session.json';
+      a.click();
+    };
+  }
+
+  next.onclick = function () {
+    const qs = currentQuestions();
+    if (questionIndex < qs.length) {
+      const q = qs[questionIndex];
+      const value = readAnswer(q);
+      if (q.required && (value === null || value === '')) { alert('Please answer this question.'); return; }
+      const row = { question_id: q.id, task_id: CONFIG.tasks[taskIndex].id, response_value: value, answered_at: new Date().toISOString() };
+      if (q.follow_up_trigger && (String(value).length < (q.follow_up_trigger.min_chars || 40) || Number(value) <= (q.follow_up_trigger.threshold || 2))) {
+        const extra = prompt(q.follow_up_prompt || 'Can you say more?');
+        if (extra) row.follow_up_response = extra;
+      }
+      responses.push(row);
+      questionIndex++;
+      if (questionIndex < qs.length) renderQuestion(qs[questionIndex]);
+      else finish();
+      return;
+    }
+    if (taskIndex < CONFIG.tasks.length - 1) {
+      taskIndex++;
+      questionIndex = 0;
+      renderPrototype(CONFIG.tasks[taskIndex]);
+      next.textContent = 'Start questions';
+      return;
+    }
+    finish();
+  };
+
+  if (CONFIG.tasks && CONFIG.tasks.length) renderPrototype(CONFIG.tasks[0]);
+  else finish();
+</script>
+</body>
+</html>
